@@ -7,6 +7,7 @@ import NoteList from "./components/NoteList";
 import Editor from "./components/Editor";
 import LoginScreen from "./components/LoginScreen";
 import ConfirmDialog, { type ConfirmRequest } from "./components/ConfirmDialog";
+import CheatsheetPanel, { type Snippet } from "./components/CheatsheetPanel";
 import "./App.css";
 
 export default function App() {
@@ -23,6 +24,8 @@ export default function App() {
   const [showLogin, setShowLogin] = useState<boolean | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
+  const [cheatsheetOpen, setCheatsheetOpen] = useState(false);
+  const [insertRequest, setInsertRequest] = useState<{ snippet: Snippet; n: number } | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -316,6 +319,7 @@ export default function App() {
         onDeleteNotebook={deleteNotebook}
         onSync={() => doSync(false)}
         onShowLogin={() => setShowLogin(true)}
+        onShowCheatsheet={() => setCheatsheetOpen((v) => !v)}
         onLogout={doLogout}
       />
       <NoteList
@@ -341,11 +345,19 @@ export default function App() {
           onDelete={deleteNote}
           onPurge={purgeNote}
           onRestore={restoreNote}
+          insertRequest={insertRequest}
         />
       ) : (
         <div className="editor-empty">
           <p>Sélectionne une note ou crée-en une nouvelle</p>
         </div>
+      )}
+      {cheatsheetOpen && (
+        <CheatsheetPanel
+          canInsert={!!selectedNote && view.kind !== "trash"}
+          onInsert={(snippet) => setInsertRequest({ snippet, n: Date.now() })}
+          onClose={() => setCheatsheetOpen(false)}
+        />
       )}
       {confirm && (
         <ConfirmDialog

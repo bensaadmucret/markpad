@@ -701,22 +701,22 @@
   z-index: 100;
 }
 .modal-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  padding: var(--sp-5);
+  padding: var(--space-5);
   width: 400px;
   max-width: 90vw;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
 }
 .modal-title {
-  margin: 0 0 var(--sp-3);
+  margin: 0 0 var(--space-3);
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
 }
 .modal-message {
-  margin: 0 0 var(--sp-5);
+  margin: 0 0 var(--space-5);
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-secondary);
@@ -724,7 +724,7 @@
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--sp-3);
+  gap: var(--space-3);
 }
 .btn-danger-solid {
   background: var(--danger);
@@ -734,4 +734,125 @@
 .btn-danger-solid:hover {
   background: var(--danger-hover, #d63c52);
   color: #fff;
+}
+
+/* ---- Cheatsheet (aide Markdown) ---- */
+.cheatsheet-btn {
+  width: 100%;
+  justify-content: flex-start;
+  margin-bottom: var(--space-3);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.cheatsheet-btn:hover {
+  color: var(--text-primary);
+}
+.cheatsheet-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: var(--space-2);
+}
+.cheatsheet-panel {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  top: 0;
+  width: 300px;
+  z-index: 90;
+  background: var(--surface-2);
+  border-right: 1px solid var(--border-default);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  animation: cheatsheet-in 0.18s ease-out;
+}
+@keyframes cheatsheet-in {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.cheatsheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--border-default);
+}
+.cheatsheet-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.cheatsheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+}
+.cheatsheet-hint {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin: var(--space-2) 0 var(--space-4);
+}
+.cheatsheet-section {
+  margin-bottom: var(--space-4);
+}
+.cheatsheet-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-2);
+}
+.cheatsheet-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-2);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+}
+.cheatsheet-item:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.cheatsheet-item:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.cheatsheet-syntax {
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--surface-0);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  min-width: 88px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cheatsheet-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.cheatsheet-item:hover:not(:disabled) .cheatsheet-label {
+  color: var(--text-primary);
 }

@@ -18,6 +18,7 @@ interface Props {
   onSync: () => void;
   onLogout: () => void;
   onShowLogin: () => void;
+  onShowCheatsheet: () => void;
 }
 
 function NotebookItem({
@@ -329,6 +330,13 @@ export default function Sidebar(props: Props) {
       </div>
 
       <div className="sidebar-footer">
+        <button
+          className="btn btn-ghost cheatsheet-btn"
+          onClick={props.onShowCheatsheet}
+          title="Pense-bête de la syntaxe Markdown"
+        >
+          <span className="cheatsheet-icon">?</span> Aide Markdown
+        </button>
         {props.syncState?.logged_in ? (
           <>
             <button

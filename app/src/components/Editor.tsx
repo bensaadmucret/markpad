@@ -9,6 +9,7 @@ import { oneDark } from "@codemirror/theme-one-dark";
 import MarkdownIt from "markdown-it";
 import hljs from "highlight.js";
 import type { Note, Notebook } from "../types";
+import type { Snippet } from "./CheatsheetPanel";
 import { STATUSES } from "../types";
 
 const escapeHtml = (s: string) =>
@@ -39,6 +40,7 @@ interface Props {
   onDelete: (id: string) => void;
   onPurge: (id: string) => void;
   onRestore: (id: string) => void;
+  insertRequest: { snippet: Snippet; n: number } | null;
 }
 
 // live-styled markdown: headings render large and colored, syntax marks dimmed
@@ -118,6 +120,36 @@ export default function Editor(props: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note.id]);
+
+  // Insert markdown snippets coming from the cheatsheet panel
+  const insertRequest = props.insertRequest;
+  useEffect(() => {
+    if (!insertRequest) return;
+    const view = viewRef.current;
+    if (!view) return;
+    const raw = insertRequest.snippet.insert;
+
+    // "§" marks the placeholder zone to preselect after insertion
+    const phStart = raw.indexOf("\u00a7");
+    const phEnd = raw.lastIndexOf("\u00a7");
+    const hasPh = phStart !== -1 && phEnd > phStart;
+    const text = raw.replace(/\u00a7/g, "");
+
+    const pos = view.state.selection.main.from;
+    const line = view.state.doc.lineAt(pos);
+    // block-level snippets start on their own line
+    const needsNewline = !!insertRequest.snippet.block && pos !== line.from;
+    const insert = (needsNewline ? "\n" : "") + text;
+    const insertPos = pos;
+
+    view.dispatch({
+      changes: { from: view.state.selection.main.from, to: view.state.selection.main.to, insert },
+      selection: hasPh
+        ? { anchor: insertPos + (needsNewline ? 1 : 0) + phStart, head: insertPos + (needsNewline ? 1 : 0) + phEnd - 1 }
+        : { anchor: insertPos + insert.length },
+    });
+    view.focus();
+  }, [insertRequest]);
 
   const html = useMemo(
     () => md.render(note.content || ""),
