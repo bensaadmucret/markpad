@@ -21,3 +21,5 @@ Thumbs.db
 
 # Tauri
 app/src-tauri/target/
+
+AGENTS.md
