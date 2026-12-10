@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EditorView, keymap, lineNumbers, highlightActiveLine } from "@codemirror/view";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Compartment } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { syntaxHighlighting, HighlightStyle } from "@codemirror/language";
@@ -13,6 +13,7 @@ import type { Snippet } from "./CheatsheetPanel";
 import { flattenNotebooks } from "../lib/notebooks";
 import { parseSnippet } from "../lib/snippets";
 import { STATUSES } from "../types";
+import { getTheme, onThemeChange, type Theme } from "../lib/theme";
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -62,6 +63,89 @@ const liveMarkdown = HighlightStyle.define([
   { tag: cmTags.contentSeparator, color: "#5c6270" },
 ]);
 
+// light counterparts — colors chosen for sufficient contrast on white,
+// same hue families as the dark palette for a consistent identity
+const liveMarkdownLight = HighlightStyle.define([
+  { tag: cmTags.heading1, fontSize: "1.55em", fontWeight: "700", color: "#8250df" },
+  { tag: cmTags.heading2, fontSize: "1.35em", fontWeight: "700", color: "#8250df" },
+  { tag: cmTags.heading3, fontSize: "1.2em", fontWeight: "600", color: "#8250df" },
+  { tag: cmTags.heading4, fontSize: "1.1em", fontWeight: "600", color: "#8250df" },
+  { tag: cmTags.strong, fontWeight: "700", color: "#9a6700" },
+  { tag: cmTags.emphasis, fontStyle: "italic", color: "#1a7f37" },
+  { tag: cmTags.strikethrough, textDecoration: "line-through", color: "#6e7781" },
+  { tag: cmTags.monospace, fontFamily: "'SF Mono', Menlo, monospace", color: "#cf222e", backgroundColor: "#1c23300d", borderRadius: "3px" },
+  { tag: cmTags.link, color: "#0969da", textDecoration: "underline" },
+  { tag: cmTags.url, color: "#0969da99" },
+  { tag: cmTags.quote, color: "#57606a", fontStyle: "italic" },
+  { tag: cmTags.processingInstruction, color: "#8c959f", fontSize: "0.85em" },
+  { tag: cmTags.contentSeparator, color: "#8c959f" },
+]);
+
+// light base theme replacing oneDark — every surface detail specified
+// (gutters, cursor, selection, active line) since CM defaults assume white-on-white
+const cmLightTheme = EditorView.theme(
+  {
+    "&": { backgroundColor: "transparent", color: "#1c2330" },
+    ".cm-content": { caretColor: "#1c2330" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#1c2330" },
+    ".cm-activeLine": { backgroundColor: "#1c2b4508" },
+    ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
+      backgroundColor: "#2563eb2b !important",
+    },
+    ".cm-gutters": {
+      backgroundColor: "transparent",
+      color: "#a4adbb",
+      border: "none",
+    },
+    ".cm-activeLineGutter": { backgroundColor: "#1c2b4508", color: "#4d5766" },
+    ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px 0 12px" },
+  },
+  { dark: false },
+);
+
+// compartment allows live swapping when the user toggles the theme,
+// without recreating the editor (undo history is preserved)
+const cmThemeCompartment = new Compartment();
+
+function cmLook(theme: Theme) {
+  return theme === "light"
+    ? [cmLightTheme, syntaxHighlighting(liveMarkdownLight)]
+    : [oneDark, syntaxHighlighting(liveMarkdown)];
+}
+
+// mode icons — coherent stroke SVG set, inherits currentColor so it
+// follows the active theme (unlike emoji which keep their own colors)
+const iconProps = {
+  width: 15, height: 15, viewBox: "0 0 24 24", fill: "none",
+  stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+} as const;
+
+const MODE_ICONS: Record<EditorMode, ReactNode> = {
+  // pen writing a line — editing
+  edit: (
+    <svg {...iconProps}>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  ),
+  // two columns — side by side
+  split: (
+    <svg {...iconProps}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M12 4v16" />
+    </svg>
+  ),
+  // document with text lines — rendered result
+  preview: (
+    <svg {...iconProps}>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+      <path d="M14 2v6h6" />
+      <path d="M8 13h8" />
+      <path d="M8 17h5" />
+    </svg>
+  ),
+};
+
 type EditorMode = "edit" | "preview" | "split";
 
 
@@ -86,8 +170,7 @@ export default function Editor(props: Props) {
           history(),
           keymap.of([...defaultKeymap, ...historyKeymap]),
           markdown({ base: markdownLanguage }),
-          syntaxHighlighting(liveMarkdown),
-          oneDark,
+          cmThemeCompartment.of(cmLook(getTheme())),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
               const n = noteRef.current;
@@ -103,7 +186,13 @@ export default function Editor(props: Props) {
       parent: editorHostRef.current,
     });
     viewRef.current = view;
+    const unsubscribe = onThemeChange(() => {
+      view.dispatch({
+        effects: cmThemeCompartment.reconfigure(cmLook(getTheme())),
+      });
+    });
     return () => {
+      unsubscribe();
       view.destroy();
       viewRef.current = null;
     };
@@ -187,7 +276,7 @@ export default function Editor(props: Props) {
                 onClick={() => setMode(m)}
                 title={m === "edit" ? "Éditer" : m === "split" ? "Côte à côte" : "Aperçu"}
               >
-                {m === "edit" ? "✏️" : m === "split" ? "◫" : "👁"}
+                {MODE_ICONS[m]}
               </button>
             ))}
           </div>

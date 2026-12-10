@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Notebook, SyncState, View } from "../types";
+import { useTheme, toggleTheme } from "../lib/theme";
 import { STATUSES } from "../types";
 
 interface Props {
@@ -191,6 +192,7 @@ function NotebookTree({
 }
 
 export default function Sidebar(props: Props) {
+  const theme = useTheme();
   const [addingNotebook, setAddingNotebook] = useState(false);
   const [newName, setNewName] = useState("");
 
@@ -330,6 +332,13 @@ export default function Sidebar(props: Props) {
       </div>
 
       <div className="sidebar-footer">
+        <button
+          className="btn btn-ghost theme-toggle"
+          onClick={toggleTheme}
+          title={theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre"}
+        >
+          {theme === "dark" ? "☀️ Clair" : "🌙 Sombre"}
+        </button>
         <button
           className="btn btn-ghost cheatsheet-btn"
           onClick={props.onShowCheatsheet}

@@ -5,6 +5,8 @@
    ============================================================ */
 
 :root {
+  color-scheme: dark;
+
   /* ---------- Surfaces (du plus profond au plus élevé) ---------- */
   --surface-0: #14161b; /* fond application */
   --surface-1: #1a1d24; /* sidebar */
@@ -234,4 +236,104 @@ select {
 .status-dot.none {
   background: transparent;
   border: 1.5px solid var(--text-disabled);
+}
+
+/* ============================================================
+   Thème clair — inversion soignée des tokens.
+   Détails : bordures bleutées (pas de gris pur), statuts et
+   accent assombris pour un contraste suffisant sur fond blanc,
+   ombres plus douces, sélection visible.
+   ============================================================ */
+[data-theme="light"] {
+  color-scheme: light;
+  /* ---------- Surfaces : la hiérarchie s'inverse, blanc = élevé ---------- */
+  --surface-0: #eef1f6; /* fond application */
+  --surface-1: #e6eaf1; /* sidebar */
+  --surface-2: #f5f7fa; /* liste de notes */
+  --surface-3: #ffffff; /* éditeur / cartes */
+  --surface-4: #e9edf4; /* hover */
+  --surface-5: #d9e2ef; /* actif / sélection */
+  --surface-input: #ffffff;
+
+  /* ---------- Bordures bleutées, jamais de gris pur ---------- */
+  --border-subtle: #1c2b450d;
+  --border-default: #1c2b4518;
+  --border-strong: #1c2b452e;
+
+  /* ---------- Texte ---------- */
+  --text-primary: #1c2330;
+  --text-secondary: #4d5766;
+  --text-tertiary: #78828f;
+  --text-disabled: #a4adbb;
+
+  /* ---------- Accent : même teinte que le sombre, assombrie pour le contraste ---------- */
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-soft: #2563eb16;
+  --accent-softer: #2563eb0d;
+  --on-accent: #ffffff;
+
+  /* ---------- Statuts : variants foncés lisibles sur blanc ---------- */
+  --status-active: #1f6feb;
+  --status-active-soft: #1f6feb17;
+  --status-onhold: #9a6700;
+  --status-onhold-soft: #9a670017;
+  --status-completed: #1a7f37;
+  --status-completed-soft: #1a7f3717;
+  --status-dropped: #cf222e;
+  --status-dropped-soft: #cf222e17;
+
+  /* ---------- Sémantique ---------- */
+  --danger: #cf222e;
+  --danger-soft: #cf222e14;
+  --tag: #0e7490;
+  --tag-soft: #0e749014;
+
+  /* ---------- Ombres douces adaptées au clair ---------- */
+  --shadow-menu: 0 8px 24px #1c233026;
+  --shadow-modal: 0 16px 48px #1c23302e;
+  --shadow-drawer: 8px 0 32px #1c23301f;
+  --overlay: rgba(28, 35, 48, 0.4);
+
+  /* ---------- Scrollbars ---------- */
+  --scrollbar: #1c2b4526;
+  --scrollbar-hover: #1c2b4540;
+
+  /* ---------- Divers ---------- */
+  --hover-subtle: #1c2b4506;
+}
+
+/* ---------- Tokens qui ont une valeur sombre par défaut ---------- */
+:root {
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-drawer: 8px 0 32px rgba(0, 0, 0, 0.45);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --scrollbar: #ffffff1a;
+  --scrollbar-hover: #ffffff30;
+  --hover-subtle: #ffffff07;
+}
+
+/* ---------- Scrollbars pilotées par tokens ---------- */
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+  background-clip: content-box;
+}
+
+/* ---------- Sélection de texte visible dans les deux thèmes ---------- */
+::selection {
+  background: var(--accent-soft);
+}
+[data-theme="light"] ::selection {
+  background: #2563eb2b;
+}
+
+/* ---------- Transition douce au changement de thème ---------- */
+body, .sidebar, .note-list, .editor, .app-login {
+  transition: background-color 160ms ease, color 160ms ease;
 }
