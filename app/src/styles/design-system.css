@@ -1,0 +1,237 @@
+/* ============================================================
+   Design System — Markpad
+   Tokens centralisés : couleurs, espacements, typographie,
+   rayons, états. Tous les composants consomment ces tokens.
+   ============================================================ */
+
+:root {
+  /* ---------- Surfaces (du plus profond au plus élevé) ---------- */
+  --surface-0: #14161b; /* fond application */
+  --surface-1: #1a1d24; /* sidebar */
+  --surface-2: #1f232c; /* liste de notes */
+  --surface-3: #232732; /* éditeur / cartes */
+  --surface-4: #2a2f3b; /* hover */
+  --surface-5: #323848; /* actif / sélection */
+  --surface-input: #10131a;
+
+  /* ---------- Bordures ---------- */
+  --border-subtle: #ffffff10;
+  --border-default: #ffffff1c;
+  --border-strong: #ffffff30;
+
+  /* ---------- Texte ---------- */
+  --text-primary: #dde2ea;
+  --text-secondary: #9aa1ae;
+  --text-tertiary: #6b7280;
+  --text-disabled: #4a5060;
+
+  /* ---------- Accent ---------- */
+  --accent: #6ea8fe;
+  --accent-strong: #5290f5;
+  --accent-soft: #6ea8fe22;
+  --accent-softer: #6ea8fe12;
+  --on-accent: #0e1522;
+
+  /* ---------- Statuts de notes ---------- */
+  --status-active: #61afef;
+  --status-active-soft: #61afef22;
+  --status-onhold: #e5c07b;
+  --status-onhold-soft: #e5c07b22;
+  --status-completed: #98c379;
+  --status-completed-soft: #98c37922;
+  --status-dropped: #e06c75;
+  --status-dropped-soft: #e06c7522;
+
+  /* ---------- Sémantique ---------- */
+  --danger: #e06c75;
+  --danger-soft: #e06c7522;
+  --tag: #56b6c2;
+  --tag-soft: #56b6c222;
+
+  /* ---------- Typographie ---------- */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+
+  /* ---------- Espacements (échelle 4px) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* ---------- Rayons ---------- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  /* ---------- Divers ---------- */
+  --transition-fast: 120ms ease;
+  --shadow-menu: 0 8px 24px #00000066;
+  --sidebar-w: 240px;
+  --notelist-w: 320px;
+}
+
+/* ---------- Reset & base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  background: var(--surface-0);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #ffffff1a;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ffffff30;
+  background-clip: content-box;
+}
+
+/* ---------- Primitives : boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  transition: all var(--transition-fast);
+}
+.btn:hover {
+  background: var(--surface-4);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn-ghost:hover {
+  background: var(--surface-4);
+}
+
+.btn-danger:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* ---------- Primitives : inputs ---------- */
+.input {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-input);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+.input::placeholder {
+  color: var(--text-disabled);
+}
+.input:focus {
+  border-color: var(--accent);
+}
+
+/* ---------- Primitives : chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  background: var(--surface-4);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  transition: all var(--transition-fast);
+}
+.chip:hover {
+  background: var(--surface-5);
+  color: var(--text-primary);
+}
+
+.chip-tag {
+  background: var(--tag-soft);
+  color: var(--tag);
+  border-color: transparent;
+}
+
+/* ---------- Status dot ---------- */
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  display: inline-block;
+}
+.status-dot.active { background: var(--status-active); }
+.status-dot.onhold { background: var(--status-onhold); }
+.status-dot.completed { background: var(--status-completed); }
+.status-dot.dropped { background: var(--status-dropped); }
+.status-dot.none {
+  background: transparent;
+  border: 1.5px solid var(--text-disabled);
+}
