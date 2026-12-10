@@ -95,6 +95,13 @@ de sync — ou continuer hors ligne, la connexion reste possible ensuite.
   moteur de synchronisation
 - `server/migrations/` — schéma PostgreSQL appliqué automatiquement au démarrage
 
+## Documentation
+
+- [`docs/installation.md`](docs/installation.md) — installation détaillée et pièges connus
+- [`docs/architecture.md`](docs/architecture.md) — architecture technique complète
+- [`docs/protocole-sync.md`](docs/protocole-sync.md) — protocole de synchronisation
+- [`docs/developpement.md`](docs/developpement.md) — conventions et évolutions
+
 ## Licence
 
 Projet personnel — usage libre.
