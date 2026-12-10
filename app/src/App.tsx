@@ -31,12 +31,21 @@ export default function App() {
   viewRef.current = view;
 
   const refreshMeta = useCallback(async () => {
-    setNotebooks(await api.listNotebooks());
-    setAllCount(await api.countAllNotes());
-    setInboxCount((await api.listNotes(null, null, false)).filter((n) => !n.notebook_id).length);
-    setStatusCounts(await api.countByStatus());
-    setTags(await api.listTags());
-    setSyncState(await api.getSyncState());
+    // all independent — run in parallel instead of 6 sequential round-trips
+    const [nbs, all, inbox, sc, tg, ss] = await Promise.all([
+      api.listNotebooks(),
+      api.countAllNotes(),
+      api.countInboxNotes(),
+      api.countByStatus(),
+      api.listTags(),
+      api.getSyncState(),
+    ]);
+    setNotebooks(nbs);
+    setAllCount(all);
+    setInboxCount(inbox);
+    setStatusCounts(sc);
+    setTags(tg);
+    setSyncState(ss);
   }, []);
 
   const refreshNotes = useCallback(

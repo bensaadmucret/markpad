@@ -35,7 +35,9 @@ Corps :
 Horodatages en RFC 3339. Le serveur n'écrase une ligne que si l'entrante
 est plus récente (`WHERE updated_at < EXCLUDED.updated_at`).
 
-### `GET /sync/pull?since=<rfc3339>`
+### `GET /sync/pull?since=<millisecondes_epoch>`
+
+> Le paramètre `since` est un **entier en millisecondes epoch** (ex. `since=1704067200000`), pas une date RFC3339 : le `+` des fuseaux horaires est interprété comme un espace dans une query string, ce qui corrompait la date. Un entier ne pose aucun problème d'encodage.
 
 ```json
 → { "notes": [...], "notebooks": [...], "server_time": "<rfc3339>" }

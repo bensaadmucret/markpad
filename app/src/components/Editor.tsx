@@ -10,6 +10,8 @@ import MarkdownIt from "markdown-it";
 import hljs from "highlight.js";
 import type { Note, Notebook } from "../types";
 import type { Snippet } from "./CheatsheetPanel";
+import { flattenNotebooks } from "../lib/notebooks";
+import { parseSnippet } from "../lib/snippets";
 import { STATUSES } from "../types";
 
 const escapeHtml = (s: string) =>
@@ -62,19 +64,6 @@ const liveMarkdown = HighlightStyle.define([
 
 type EditorMode = "edit" | "preview" | "split";
 
-function flattenNotebooks(
-  notebooks: Notebook[]
-): { nb: Notebook; depth: number }[] {
-  const out: { nb: Notebook; depth: number }[] = [];
-  const walk = (parentId: string | null, depth: number) => {
-    for (const nb of notebooks.filter((x) => x.parent_id === parentId)) {
-      out.push({ nb, depth });
-      walk(nb.id, depth + 1);
-    }
-  };
-  walk(null, 0);
-  return out;
-}
 
 export default function Editor(props: Props) {
   const { note } = props;
@@ -127,13 +116,11 @@ export default function Editor(props: Props) {
     if (!insertRequest) return;
     const view = viewRef.current;
     if (!view) return;
-    const raw = insertRequest.snippet.insert;
-
-    // "§" marks the placeholder zone to preselect after insertion
-    const phStart = raw.indexOf("\u00a7");
-    const phEnd = raw.lastIndexOf("\u00a7");
-    const hasPh = phStart !== -1 && phEnd > phStart;
-    const text = raw.replace(/\u00a7/g, "");
+    const parsed = parseSnippet(insertRequest.snippet.insert);
+    const phStart = parsed.selStart ?? -1;
+    const phEnd = parsed.selEnd ?? -1;
+    const hasPh = parsed.selStart !== null;
+    const text = parsed.text;
 
     const pos = view.state.selection.main.from;
     const line = view.state.doc.lineAt(pos);

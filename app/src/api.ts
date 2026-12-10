@@ -29,6 +29,7 @@ export const api = {
   countByStatus: () => invoke<[string, number][]>("count_by_status"),
   searchNotes: (query: string) => invoke<Note[]>("search_notes", { query }),
   countAllNotes: () => invoke<number>("count_all_notes"),
+  countInboxNotes: () => invoke<number>("count_inbox_notes"),
   listTags: () => invoke<[string, number][]>("list_tags"),
 
   getSyncState: () => invoke<SyncState>("get_sync_state"),

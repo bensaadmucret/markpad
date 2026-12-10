@@ -1,4 +1,7 @@
+import { memo } from "react";
 import type { Note, Notebook } from "../types";
+import { breadcrumb } from "../lib/notebooks";
+import { taskProgress } from "../lib/tasks";
 
 interface Props {
   notes: Note[];
@@ -39,24 +42,8 @@ function snippet(content: string): string {
 }
 
 // task list progress: "- [ ]" / "- [x]" items
-function taskProgress(content: string): { done: number; total: number } | null {
-  const total = (content.match(/^- \[[ xX]\]/gm) || []).length;
-  if (total === 0) return null;
-  const done = (content.match(/^- \[[xX]\]/gm) || []).length;
-  return { done, total };
-}
 
-function breadcrumb(note: Note, notebooks: Notebook[]): string | null {
-  const names: string[] = [];
-  let cur = notebooks.find((nb) => nb.id === note.notebook_id);
-  let guard = 0;
-  while (cur && guard < 10) {
-    names.unshift(cur.name);
-    cur = notebooks.find((nb) => nb.id === cur?.parent_id);
-    guard++;
-  }
-  return names.length ? names.join(" / ") : null;
-}
+
 
 export default function NoteList(props: Props) {
   return (
@@ -76,15 +63,44 @@ export default function NoteList(props: Props) {
         </button>
       </div>
       <div className="note-list-items">
-        {props.notes.map((note) => {
-          const crumb = breadcrumb(note, props.notebooks);
-          const progress = taskProgress(note.content);
-          const text = snippet(note.content);
-          return (
+        {props.notes.map((note) => (
+          <NoteCard
+            key={note.id}
+            note={note}
+            notebooks={props.notebooks}
+            selected={props.selectedId === note.id}
+            onSelect={props.onSelect}
+          />
+        ))}
+        {props.notes.length === 0 && (
+          <div className="note-list-empty">
+            <div className="empty-icon">📝</div>
+            <div>Aucune note ici</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface NoteCardProps {
+  note: Note;
+  notebooks: Notebook[];
+  selected: boolean;
+  onSelect: (id: string) => void;
+}
+
+// Memoized: a keystroke in the editor only re-renders the edited card,
+// not the whole list (note objects are immutable-updated in App state).
+const NoteCard = memo(function NoteCard({ note, notebooks, selected, onSelect }: NoteCardProps) {
+  const crumb = breadcrumb(note, notebooks);
+  const progress = taskProgress(note.content);
+  const text = snippet(note.content);
+  return (
             <div
               key={note.id}
-              className={`note-card ${props.selectedId === note.id ? "active" : ""}`}
-              onClick={() => props.onSelect(note.id)}
+              className={`note-card ${selected ? "active" : ""}`}
+              onClick={() => onSelect(note.id)}
             >
               {crumb && (
                 <div className="note-card-breadcrumb">
@@ -101,7 +117,7 @@ export default function NoteList(props: Props) {
               </div>
               <div className="note-card-meta">
                 <span className="note-card-time">{relativeTime(note.updated_at)}</span>
-                {progress && (
+                {progress.total > 0 && (
                   <span className="note-card-progress">
                     ☑ {progress.done} sur {progress.total}
                   </span>
@@ -114,15 +130,5 @@ export default function NoteList(props: Props) {
               </div>
               {text && <div className="note-card-snippet">{text}</div>}
             </div>
-          );
-        })}
-        {props.notes.length === 0 && (
-          <div className="note-list-empty">
-            <div className="empty-icon">📝</div>
-            <div>Aucune note ici</div>
-          </div>
-        )}
-      </div>
-    </div>
   );
-}
+});
